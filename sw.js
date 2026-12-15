@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'kanatake-v22';
+const CACHE_NAME = 'kanatake-v23';
 
 // ===== Utils =====
 function getBasePath() {
@@ -17,6 +17,7 @@ function isCoreAsset(pathname, BASE) {
     BASE + 'kanatake-theme.css',
     BASE + 'app.js',
     BASE + 'checkin-offline.js',
+    BASE + 'visit-nfc.js',
     BASE + 'coupon-operations.js',
     BASE + 'vendor/html5-qrcode.min.js',
     BASE + 'spots-feed.json',
@@ -56,6 +57,7 @@ self.addEventListener('install', (e) => {
     BASE + 'kanatake-theme.css?v=3',
     BASE + 'app.js',
     BASE + 'checkin-offline.js',
+    BASE + 'visit-nfc.js',
     BASE + 'coupon-operations.js',
     BASE + 'vendor/html5-qrcode.min.js',
     BASE + 'sales-board.js',
