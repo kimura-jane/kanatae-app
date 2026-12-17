@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hhh1ElBdHdpULCsQMise7nAx6vZ+Dfu+aMjAb9fsPG0='; style-src 'sha256-MWd0o1YvC7anWOdF5ISzQiCORemiiU7TGK2dM0DShxE='; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Android 起動チェック | かなたけ</title>
+<style>:root { color-scheme: light; background: #faf7ef; color: #25211d; font: 16px/1.65 system-ui, sans-serif; }
+body { margin: 0; }
+main { max-width: 30rem; margin-inline: auto; padding: 2.5rem 1.25rem 2rem; }
+p { margin: 0 0 0.7rem; }
+h1 { color: #253e31; font-size: 1.45rem; line-height: 1.35; margin: 0 0 1rem; }
+h2 { margin: 1.5rem 0 0.5rem; font-size: 1.1rem; }
+dl { margin: 0 0 1.3rem; border-top: 1px solid #c9c6b8; }
+dl div { padding-block: 0.5rem; border-bottom: 1px solid #c9c6b8; }
+dt, dd { margin: 0; }
+dt { font-weight: 600; }
+small { display: block; font-size: 0.875rem; }
+</style>
+</head>
+<body>
+<main>
+<p>おにぎり屋かなたけ / 検証専用</p>
+<h1>Android 起動チェック</h1>
+<p>ポイントは付きません</p>
+<h2 id="result">かなたけアプリで開いたかは未確認</h2>
+<dl>
+<div><dt>表示の種類</dt><dd id="mode">不明</dd></div>
+<div><dt>起動元</dt><dd id="marker">確認できず</dd></div>
+</dl>
+<small>上の表示だけでは起動先を断定できません。端末の最近使ったアプリに「かなたけ」とChromeのどちらが出るかも確認してください</small>
+</main>
+<script>(() => {
+  const put = (id, value) => { document.getElementById(id).textContent = value; };
+  if (window.top !== window.self) {
+    put("result", "単独で開いたときだけ判定できます");
+    return;
+  }
+  const modes = {
+    standalone: "アプリ風（単独表示）",
+    fullscreen: "全画面",
+    "minimal-ui": "簡易ブラウザ表示",
+    "window-controls-overlay": "アプリ風（ウィンドウ表示）",
+    browser: "ブラウザ相当",
+  };
+  const mode = Object.keys(modes).find(value => matchMedia("(display-mode: " + value + ")").matches);
+  const marker = /^android-app:\/\/com\.kanatake\.app\/?$/.test(document.referrer);
+  const appLike = mode === "standalone" || mode === "fullscreen" || mode === "window-controls-overlay";
+  put("mode", modes[mode] || "不明");
+  put("marker", marker ? "かなたけを示す情報あり" : "確認できず");
+  put("result", marker && appLike ? "かなたけのアプリ内表示と見られます" :
+    marker ? "かなたけ経由と見られます。表示先は要確認" :
+    appLike ? "アプリ風の表示です。起動元は未確認" : "かなたけアプリで開いたかは未確認");
+})();</script>
+</body>
+</html>
+
