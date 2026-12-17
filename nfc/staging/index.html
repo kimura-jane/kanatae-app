@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rR42K7KrcYRSfiEXfTBvt+jGJqECiQUuALvFGNLyauE='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zFSPjXWrq/l04tHT7z/goP9IrygDe2Ykn/B5bry6u3A='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <script>
   (() => {
     // Never parse or forward the tag fragment. It is not proof of a tap.
@@ -15,12 +15,8 @@
     const android = /Android/i.test(ua);
     const ios = /iPhone|iPad|iPod/i.test(ua) ||
       (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-    const inKanatake = /^android-app:\/\/com\.kanatake\.app\/?$/.test(document.referrer) ||
-      matchMedia("(display-mode: standalone)").matches;
-    // The staging URL must never hand its visitor to the production reader.
-    if (android && inKanatake && location.pathname === "/kanatae-app/nfc/") {
-      location.replace("/kanatae-app/#visit-nfc");
-    } else if (android) {
+    // Staging never links into the production app or a not-yet-published home route.
+    if (android) {
       location.replace("https://play.google.com/store/apps/details?id=com.kanatake.app#");
     } else if (ios) {
       location.replace("https://apps.apple.com/jp/app/id6760612778#");
