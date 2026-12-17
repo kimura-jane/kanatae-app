@@ -797,10 +797,10 @@ function initMap() {
   const groups = new Map();
   const rows = [];
   let selected = -1;
-  const iconUrl = ASSETS_BASE ? ASSETS_BASE + "/icon.png" : "icon.png";
+  const iconUrl = ASSETS_BASE ? ASSETS_BASE + "/map-mascot.svg" : "map-mascot.svg";
 
   const markerIcon = active => {
-    const size = active ? 48 : 39;
+    const size = active ? 48 : 44;
     const picture = make("img");
     picture.src = iconUrl;
     picture.alt = "";

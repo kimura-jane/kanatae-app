@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'kanatake-v24';
+const CACHE_NAME = 'kanatake-v25';
 
 // ===== Utils =====
 function getBasePath() {
@@ -64,6 +64,7 @@ self.addEventListener('install', (e) => {
     BASE + 'spots-feed.json',
     BASE + 'manifest.json',
     BASE + 'icon.png',
+    BASE + 'map-mascot.svg',
     BASE + 'onigiriya_kanatake_192.png',
     BASE + 'onigiriya_kanatake_512.png',
     BASE + 'IMG_7605.jpeg',
