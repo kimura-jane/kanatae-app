@@ -202,18 +202,29 @@ async function loadPushSettings() {
   }
 }
 
+// An app link only opens the screen. NFC data must arrive through the reader.
+function openVisitFromShortcut() {
+  if (location.hash !== "#visit-nfc") return;
+  try { history.replaceState(null, "", location.pathname); } catch {}
+  if (currentPage !== "qr") switchPage("qr");
+}
+window.addEventListener("hashchange", openVisitFromShortcut);
+
 // ===== 初期化 =====
 document.addEventListener("DOMContentLoaded", async () => {
   DEVICE_ID = getDeviceId();
-  await loadSpotsFeed();
-  await registerDevice();
+  // NFC readiness must not depend on a slow calendar feed.
+  const registration = registerDevice();
   document.getElementById("device-id-display").textContent = DEVICE_ID;
   initStampGrid();
   window.KanatakeVisit?.init(DEVICE_ID, async payload => {
+    if (qrProcessing) return;
     if (currentPage !== "qr") switchPage("qr");
     await stopVisitQrScanner();
     await processCheckin(null, payload);
-  }).catch(e => console.warn("visit initialization failed", e));
+  }).catch(() => console.warn("visit initialization failed"));
+  openVisitFromShortcut();
+  await Promise.all([loadSpotsFeed(), registration]);
   await loadPoints();
   await updateCouponOperationDisplay();
   await loadNotices();

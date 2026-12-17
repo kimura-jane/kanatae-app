@@ -7,23 +7,27 @@ const LINK_ORIGIN="https://kimura-jane.github.io", LINK_PATH="/kanatae-app/nfc/"
 const el=id=>document.getElementById(id);
 let policy=null, device="", reader=null, controller=null, starting=false, scanning=false, busy=false, active=false, generation=0, policySeq=0, expires=0, nativeAvailable=false, nativeBackground=false;
 let onRead=null;
+let lastRead=null;
+let suspended=false;
+function foreground(){return !suspended && !document.hidden && window.top===window.self;}
+function webReady(){return foreground()&&!!onRead&&nfcEnabled()&&!nativeAvailable&&supportsWebNfc();}
 function beforeCutoff(){return Date.now()<CUTOFF && (!policy || Date.parse(policy.server_time)<CUTOFF);}
 function qrAllowed(){return policy?.qr_exception===true || (beforeCutoff() && policy?.qr_allowed!==false);}
 function nfcEnabled(){return policy?.nfc_enabled===true;}
 function supportsWebNfc(){return typeof window.NDEFReader==="function" && window.isSecureContext;}
 function bridge(){return window.Capacitor?.Plugins?.KanatakeNfc;}
 function parseTagUrl(raw,serial,source){
-  let url;
-  try{url=new URL(raw);}catch{return null;}
-  if(url.origin!==LINK_ORIGIN||url.pathname!==LINK_PATH||url.username||url.password||url.search)return null;
-  const params=new URLSearchParams(url.hash.slice(1)),k=params.get("k"),m=params.get("m");
-  if([...params.keys()].length!==2||!k||!m||!/^[0-9a-f]{64}$/.test(k))return null;
-  const match=/^([0-9a-f]{14})x([0-9a-f]{6})$/i.exec(m);
-  if(!match)return null;
-  const uid=match[1].toLowerCase();
-  if(serial && serial.replace(/[:-]/g,"").toLowerCase()!==uid)return null;
+  // Use the exact written format. URL parsing alone would normalize dot paths,
+  // escaped characters, redundant separators or even an empty query.
+  const prefix=LINK_ORIGIN+LINK_PATH;
+  if(typeof raw!=="string"||!raw.startsWith(prefix))return null;
+  const fields=/^#k=([0-9a-f]{64})&m=([0-9a-fA-F]{14})x([0-9a-fA-F]{6})$/.exec(raw.slice(prefix.length));
+  if(!fields)return null;
+  const [,k,tagUid,counter]=fields;
+  const uid=tagUid.toLowerCase();
+  if(serial && (typeof serial!=="string" || serial.replace(/[:-]/g,"").toLowerCase()!==uid))return null;
   if(!serial && source!=="ios_background")return null;
-  return {checkin_method:"nfc",nfc_uid:uid,nfc_counter:match[2].toLowerCase(),nfc_token:k,nfc_source:source};
+  return {checkin_method:"nfc",nfc_uid:uid,nfc_counter:counter.toLowerCase(),nfc_token:k,nfc_source:source};
 }
 function render(){
   const allowed=qrAllowed(), nfc=nfcEnabled()&&(nativeAvailable||supportsWebNfc())&&!(policy?.qr_exception&&!nativeAvailable&&!supportsWebNfc());
@@ -43,38 +47,54 @@ async function dispatch(payload){
   try{await onRead(payload);}finally{busy=false;}
 }
 async function scan(){
-  if(starting||scanning||!active||!nfcEnabled())return;
+  if(starting||scanning||!foreground()||!nfcEnabled()||!onRead)return;
   if(nativeAvailable){
+    if(!active)return;
     try{await bridge().scan();}
     catch{el("nfc-visit-message").textContent="NFCを読み取れませんでした。もう一度お試しください。";}
     return;
   }
-  if(!supportsWebNfc())return;
+  if(!webReady())return;
   const myGeneration=++generation;
   starting=true;
   const ctl=new AbortController();controller=ctl;
   try{
     const instance=new NDEFReader();reader=instance;
     instance.addEventListener("reading",event=>{
-      if(myGeneration!==generation||!active||!nfcEnabled()||busy)return;
-      const records=event.message.records;
-      if(records.length!==1||records[0].recordType!=="url")return;
+      if(myGeneration!==generation||!webReady()||busy||event.isTrusted!==true)return;
+      const records=event.message?.records;
+      if(records?.length!==1||records[0]?.recordType!=="url"||!records[0].data)return;
       const raw=new TextDecoder().decode(records[0].data);
       const payload=parseTagUrl(raw,event.serialNumber,"android_webnfc");
-      if(payload)dispatch(payload).catch(()=>{});
-      else el("nfc-visit-message").textContent="店舗のNFCタグを読み取ってください。";
+      if(payload){
+        // Repeated reader callbacks while the phone is still touching the tag.
+        const now=performance.now();
+        if(lastRead?.uid===payload.nfc_uid && now-lastRead.time<2500)return;
+        lastRead={uid:payload.nfc_uid,time:now};
+        dispatch(payload).catch(()=>{el("nfc-visit-message").textContent="受付できませんでした。もう一度タッチしてください。";});
+      } else el("nfc-visit-message").textContent="店舗のNFCタグを読み取ってください。";
     });
     instance.addEventListener("readingerror",()=>{if(myGeneration===generation)el("nfc-visit-message").textContent="もう一度タグにタッチしてください。";});
     await instance.scan({signal:ctl.signal});
-    if(myGeneration!==generation||!active){ctl.abort();return;}
+    if(myGeneration!==generation||!webReady()){ctl.abort();return;}
     scanning=true;el("nfc-visit-message").textContent="お店のマークにスマホをタッチ";
   }catch{
     if(myGeneration===generation){el("nfc-visit-message").textContent="NFCをオンにして読み取りを開始してください。";ctl.abort();controller=null;reader=null;}
   }finally{if(myGeneration===generation){starting=false;render();}}
 }
 async function autoScan(){
-  if(!active||!nfcEnabled()||nativeAvailable||!supportsWebNfc()||document.hidden)return;
-  try{const p=await navigator.permissions.query({name:"nfc"});if(p.state==="granted")await scan();}catch{}
+  // Once permission has been granted, listen on every visible app tab.
+  // Never prompt automatically or invoke scan from a URL payload.
+  if(!webReady()||starting||scanning)return;
+  const seq=generation;
+  try{
+    const p=await navigator.permissions.query({name:"nfc"});
+    if(seq!==generation||!webReady()||starting||scanning)return;
+    if(p.state==="granted")await scan();
+    else el("nfc-visit-message").textContent=p.state==="denied"
+      ?"ブラウザのサイト設定でNFCを許可してください。"
+      :"初回だけNFCの読み取りを許可してください。次からはタッチだけで受付できます。";
+  }catch{}
 }
 function cachedPolicy(){
   try{const c=JSON.parse(localStorage.getItem("kanatake_visit_policy_v1")||"null");
@@ -94,7 +114,7 @@ async function refresh(){
     policy=p;
     try{localStorage.setItem("kanatake_visit_policy_v1",JSON.stringify({device,policy}));}catch{}
   }catch{}finally{
-    if(seq===policySeq&&id===device){if(!nfcEnabled()&&scanning)stop();render();autoScan();}
+    if(seq===policySeq&&id===device){if(!nfcEnabled()&&(starting||scanning))stop();render();autoScan();}
   }
 }
 async function init(id,callback){
@@ -122,12 +142,21 @@ async function init(id,callback){
       }
     }
   }catch{nativeAvailable=false;nativeBackground=false;}
-  render();await refresh();
+  render();autoScan();await refresh();
 }
 function enter(){active=true;render();refresh();autoScan();}
-function leave(){active=false;stop();}
+function leave(){active=false;}
 el("nfc-visit-start").addEventListener("click",scan);
-document.addEventListener("visibilitychange",()=>{if(document.hidden){stop();}else if(active){refresh();autoScan();}});
-window.addEventListener("online",()=>{if(active)refresh();});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)stop();
+  else if(foreground()){refresh();autoScan();}
+});
+window.addEventListener("pagehide",()=>{suspended=true;stop();});
+window.addEventListener("pageshow",()=>{
+  if(!suspended)return;
+  suspended=false;
+  if(foreground()){refresh();autoScan();}
+});
+window.addEventListener("online",()=>{if(foreground())refresh();});
 window.KanatakeVisit={init,enter,leave,qrAllowed,parseTagUrl,refresh};
 })();

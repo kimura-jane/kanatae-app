@@ -1237,3 +1237,7 @@ html, body {
 .notice-link:active {
   opacity: 0.6;
 }
+
+/* Keep the manual permission action out of the way once NFC is listening. */
+#nfc-visit-start[hidden] { display: none !important; }
+#nfc-visit-start { min-height: 48px; margin-bottom: 12px; }

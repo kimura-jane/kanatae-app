@@ -5,7 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rR42K7KrcYRSfiEXfTBvt+jGJqECiQUuALvFGNLyauE='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <script>
+  (() => {
+    // Never parse or forward the tag fragment. It is not proof of a tap.
+    try { history.replaceState(null, "", location.pathname); } catch {}
+    if (window.top !== window.self) return;
+    const ua = navigator.userAgent;
+    const android = /Android/i.test(ua);
+    const ios = /iPhone|iPad|iPod/i.test(ua) ||
+      (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    const inKanatake = /^android-app:\/\/com\.kanatake\.app\/?$/.test(document.referrer) ||
+      matchMedia("(display-mode: standalone)").matches;
+    // The staging URL must never hand its visitor to the production reader.
+    if (android && inKanatake && location.pathname === "/kanatae-app/nfc/") {
+      location.replace("/kanatae-app/#visit-nfc");
+    } else if (android) {
+      location.replace("https://play.google.com/store/apps/details?id=com.kanatake.app#");
+    } else if (ios) {
+      location.replace("https://apps.apple.com/jp/app/id6760612778#");
+    }
+  })();
+  </script>
   <title>来店ポイント | おにぎり屋かなたけ</title>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #25211d; background: #faf7ef; }
@@ -22,12 +43,12 @@
   <main>
     <p>おにぎり屋かなたけ</p>
     <h1>来店ポイント</h1>
-    <p>来店ポイントはアプリで受け取れます。このページを開くだけではポイントは付きません。</p>
+    <p>ストアが開かないときは、下からお使いの端末を選んでください。</p>
     <nav aria-label="アプリの入手先">
-      <a href="https://apps.apple.com/jp/app/id6760612778" rel="noreferrer">iPhone：App Store</a>
-      <a href="https://play.google.com/store/apps/details?id=com.kanatake.app" rel="noreferrer">Android：Google Play</a>
+      <a href="https://apps.apple.com/jp/app/id6760612778#" rel="noopener noreferrer">iPhone：App Store</a>
+      <a href="https://play.google.com/store/apps/details?id=com.kanatake.app#" rel="noopener noreferrer">Android：Google Play</a>
     </nav>
-    <p>アプリをインストール・更新したら、アプリの「来店」を開き、店頭のタグにもう一度タッチしてください。</p>
+    <p>このページではポイントは付きません。アプリを開いて「来店」でNFCを許可し、店頭のタグにもう一度タッチしてください。</p>
   </main>
 </body>
 </html>

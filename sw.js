@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'kanatake-v23';
+const CACHE_NAME = 'kanatake-v24';
 
 // ===== Utils =====
 function getBasePath() {
@@ -18,6 +18,8 @@ function isCoreAsset(pathname, BASE) {
     BASE + 'app.js',
     BASE + 'checkin-offline.js',
     BASE + 'visit-nfc.js',
+    BASE + 'nfc/',
+    BASE + 'nfc/staging/',
     BASE + 'coupon-operations.js',
     BASE + 'vendor/html5-qrcode.min.js',
     BASE + 'spots-feed.json',
@@ -58,6 +60,8 @@ self.addEventListener('install', (e) => {
     BASE + 'app.js',
     BASE + 'checkin-offline.js',
     BASE + 'visit-nfc.js',
+    BASE + 'nfc/',
+    BASE + 'nfc/staging/',
     BASE + 'coupon-operations.js',
     BASE + 'vendor/html5-qrcode.min.js',
     BASE + 'sales-board.js',
@@ -99,7 +103,7 @@ self.addEventListener('activate', (e) => {
 
     await Promise.all(
       keys.map((k) =>
-        k !== CACHE_NAME
+        /^kanatake-v[0-9]+$/.test(k) && k !== CACHE_NAME
           ? caches.delete(k)
           : Promise.resolve()
       )
@@ -124,6 +128,25 @@ self.addEventListener('fetch', (e) => {
   const BASE = getBasePath();
   const pathname = url.pathname;
   const isNav = req.mode === 'navigate';
+
+  // Never cache the incoming URL or substitute the main shell for a tag.
+  if ([BASE+"nfc/", BASE+"nfc/staging/"].includes(pathname)) {
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const clean = new URL(pathname, self.location.origin).href;
+      try {
+        const response = await fetch(clean, {cache:"no-store",referrerPolicy:"no-referrer",redirect:"error"});
+        if (response.ok) {
+          await cachePutSafe(cache, clean, response.clone());
+          return response;
+        }
+      } catch {}
+      return await cache.match(clean) || new Response("通信を確認してもう一度タッチしてください。", {
+        status:503, headers:{"Content-Type":"text/plain; charset=utf-8","Referrer-Policy":"no-referrer"}
+      });
+    })());
+    return;
+  }
 
   e.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
