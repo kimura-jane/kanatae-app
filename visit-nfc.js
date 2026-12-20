@@ -32,7 +32,15 @@ function render(){
   if(!allowed&&!el("qr-visit-panel").hidden)document.dispatchEvent(new Event("kanatake:stopqr"));
   el("qr-visit-panel").hidden=!allowed;
   el("qr-transition-note").hidden=!allowed;
-  el("qr-transition-note").textContent=policy?.qr_exception===true?"この端末はQRコードでの来店受付が許可されています。":Date.parse(policy?.server_time)>=Date.parse("2027-03-01T00:00:00+09:00")?"現在はQRコードでも受付できます。":"QRコードでの来店受付は2027年2月28日までです。3月1日からはNFCタグで受付します。";
+  const cutoff = Date.parse(policy?.qr_cutoff_jst);
+  let note = "現在はQRコードでも受付できます。";
+  if (policy?.qr_exception === true) {
+    note = "この端末はQRコードでの来店受付が許可されています。";
+  } else if (Number.isFinite(cutoff) && Date.parse(policy?.server_time) < cutoff && Date.now() < cutoff) {
+    const date = new Date(cutoff + 9 * 3600000);
+    note = date.getUTCFullYear() + "年" + (date.getUTCMonth() + 1) + "月" + date.getUTCDate() + "日からはNFCタグで受付します。";
+  }
+  el("qr-transition-note").textContent = note;
   el("nfc-visit-panel").hidden=!nfc;
   el("nfc-visit-start").hidden=!nfc||scanning||(nativeAvailable&&nativeBackground&&!el("nfc-visit-start").dataset.fallback);
   el("visit-policy-message").textContent=!allowed&&!nfc?"NFC受付には対応端末と最新版のアプリが必要です。QR受付の許可については下記の連絡先へご相談ください。":"";
@@ -106,8 +114,10 @@ function cachedPolicy(){
 async function refresh(){
   if(!device)return;
   const seq=++policySeq, id=device;
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 6000);
   try{
-    const res=await fetch(API+"/checkin-policy",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({device_id:id}),cache:"no-store",signal:AbortSignal.timeout(6000)});
+    const res=await fetch(API+"/checkin-policy",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({device_id:id}),cache:"no-store",signal:abort.signal});
     if(!res.ok)return;
     const p=await res.json();
     if(p.ok!==true||typeof p.qr_allowed!=="boolean"||typeof p.qr_exception!=="boolean"||typeof p.nfc_enabled!=="boolean"||!Number.isFinite(Date.parse(p.server_time)))return;
@@ -115,6 +125,7 @@ async function refresh(){
     policy=p;
     try{localStorage.setItem("kanatake_visit_policy_v1",JSON.stringify({device,policy}));}catch{}
   }catch{}finally{
+    clearTimeout(timer);
     if(seq===policySeq&&id===device){if(!nfcEnabled()&&(starting||scanning))stop();render();autoScan();}
   }
 }

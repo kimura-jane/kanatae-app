@@ -358,6 +358,9 @@ window.KANATAKE_SALES_API_BASE =
         <label class="kt-font-option"><input type="radio" name="kt-font" value="serif">明朝体</label>
         <label class="kt-font-option"><input type="radio" name="kt-font" value="simple">スタイリッシュ</label>
       </fieldset>
+      <div id="android-app-icon-settings" hidden>
+        <a class="btn btn-secondary btn-full" href="intent://app-icon/#Intent;scheme=kanatake-settings;package=com.kanatake.app;end">アプリアイコン設定</a>
+      </div>
       <p class="settings-card-title">テーマカラー</p>
       <div class="kt-colors" role="group" aria-label="テーマカラー">
         <label class="kt-color-option"><input type="radio" name="kt-color" value="orange"><span class="kt-color-swatch" style="background:#e9a24d" aria-hidden="true"></span><span>オレンジ</span></label>
@@ -371,6 +374,12 @@ window.KANATAKE_SALES_API_BASE =
     </div>
   `;
   settings.insertBefore(panel, settings.firstChild);
+
+  // Only the Android build containing the native picker supplies this flag.
+  var launch = new URL(location.href);
+  if (/Android/i.test(navigator.userAgent) && launch.searchParams.get('androidAppIcons') === '1') {
+    panel.querySelector('#android-app-icon-settings').hidden = false;
+  }
 
   var fontInputs = panel.querySelectorAll('input[name="kt-font"]');
   var colorInputs = panel.querySelectorAll('input[name="kt-color"]');
