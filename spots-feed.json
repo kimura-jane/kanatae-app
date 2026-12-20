@@ -752,6 +752,149 @@
     "time": "11:00-13:30",
     "lat": 35.799011,
     "lng": 139.867575
+  },
+  {
+    "date": "2027-01-07",
+    "placeId": "saitama_urawa_cityhall",
+    "name": "さいたま市役所 浦和本庁舎",
+    "time": "",
+    "lat": 35.86167,
+    "lng": 139.64528
+  },
+  {
+    "date": "2027-01-08",
+    "placeId": "saitama_kenchou_noriben",
+    "name": "埼玉県庁 本庁舎（浦和区高砂3-15-1）",
+    "time": "",
+    "lat": 35.856944,
+    "lng": 139.648889
+  },
+  {
+    "date": "2027-01-10",
+    "placeId": "toneri_park",
+    "name": "舎人公園",
+    "time": "11:00-15:00",
+    "lat": 35.798953,
+    "lng": 139.76909
+  },
+  {
+    "date": "2027-01-11",
+    "placeId": "mizumoto_park",
+    "name": "水元公園",
+    "time": "11:00-15:00",
+    "lat": 35.788554,
+    "lng": 139.869452
+  },
+  {
+    "date": "2027-01-13",
+    "placeId": "otemachi_kawabata_food_garden_noriben",
+    "name": "大手町川端フードガーデン",
+    "time": "",
+    "lat": 35.688422,
+    "lng": 139.765929
+  },
+  {
+    "date": "2027-01-14",
+    "placeId": "dokkyo_univ_soka",
+    "name": "獨協大学 草加キャンパス",
+    "time": "",
+    "lat": 35.839861,
+    "lng": 139.794333
+  },
+  {
+    "date": "2027-01-16",
+    "placeId": "winter_festa_takasu_elementary",
+    "name": "ウィンターフェスタ（高州小学校）",
+    "time": "11:00-15:00",
+    "lat": 35.78854,
+    "lng": 139.87855
+  },
+  {
+    "date": "2027-01-17",
+    "placeId": "mizumoto_park",
+    "name": "水元公園",
+    "time": "11:00-15:00",
+    "lat": 35.788554,
+    "lng": 139.869452
+  },
+  {
+    "date": "2027-01-19",
+    "placeId": "togasaki_3chome",
+    "name": "戸ヶ崎3丁目（ダイナム）",
+    "time": "11:00-13:30",
+    "lat": 35.799011,
+    "lng": 139.867575
+  },
+  {
+    "date": "2027-01-20",
+    "placeId": "otemachi_kawabata_food_garden_noriben",
+    "name": "大手町川端フードガーデン",
+    "time": "",
+    "lat": 35.688422,
+    "lng": 139.765929
+  },
+  {
+    "date": "2027-01-21",
+    "placeId": "saitama_kenchou_noriben",
+    "name": "埼玉県庁 本庁舎（浦和区高砂3-15-1）",
+    "time": "",
+    "lat": 35.856944,
+    "lng": 139.648889
+  },
+  {
+    "date": "2027-01-23",
+    "placeId": "mizumoto_park",
+    "name": "水元公園",
+    "time": "11:00-15:00",
+    "lat": 35.788554,
+    "lng": 139.869452
+  },
+  {
+    "date": "2027-01-24",
+    "placeId": "toneri_park",
+    "name": "舎人公園",
+    "time": "11:00-15:00",
+    "lat": 35.798953,
+    "lng": 139.76909
+  },
+  {
+    "date": "2027-01-26",
+    "placeId": "saitama_urawa_cityhall",
+    "name": "さいたま市役所 浦和本庁舎",
+    "time": "",
+    "lat": 35.86167,
+    "lng": 139.64528
+  },
+  {
+    "date": "2027-01-27",
+    "placeId": "otemachi_kawabata_food_garden_noriben",
+    "name": "大手町川端フードガーデン",
+    "time": "",
+    "lat": 35.688422,
+    "lng": 139.765929
+  },
+  {
+    "date": "2027-01-28",
+    "placeId": "warabi_city_hall",
+    "name": "蕨市役所",
+    "time": "11:00-13:30",
+    "lat": 35.82558,
+    "lng": 139.67956
+  },
+  {
+    "date": "2027-01-30",
+    "placeId": "kasukabe_minna_no_marche",
+    "name": "春日部市福祉事業所 みんなのマルシェ（春日部市役所）",
+    "time": "10:00-14:00",
+    "lat": 35.9739836,
+    "lng": 139.7548294
+  },
+  {
+    "date": "2027-01-31",
+    "placeId": "mizumoto_park",
+    "name": "水元公園",
+    "time": "11:00-15:00",
+    "lat": 35.788554,
+    "lng": 139.869452
   }
-
 ]
