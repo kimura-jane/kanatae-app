@@ -60,7 +60,7 @@ async function scan(){
   if(nativeAvailable){
     if(!active)return;
     try{await bridge().scan();}
-    catch{el("nfc-visit-message").textContent="NFCを読み取れませんでした。もう一度お試しください。";}
+    catch{el("nfc-visit-message").textContent="NFCを読み取れませんでした。もう一度お試しください。（NFC-99）";}
     return;
   }
   if(!webReady())return;
@@ -72,7 +72,7 @@ async function scan(){
     instance.addEventListener("reading",event=>{
       if(myGeneration!==generation||!webReady()||busy||event.isTrusted!==true)return;
       const records=event.message?.records;
-      if(records?.length!==1||records[0]?.recordType!=="url"||!records[0].data)return;
+      if(records?.length!==1||records[0]?.recordType!=="url"||!records[0].data){el("nfc-visit-message").textContent="店舗のNFCタグを読み取ってください。（NFC-20）";return;}
       const raw=new TextDecoder().decode(records[0].data);
       const payload=parseTagUrl(raw,event.serialNumber,"android_webnfc");
       if(payload){
@@ -80,15 +80,15 @@ async function scan(){
         const now=performance.now();
         if(lastRead?.uid===payload.nfc_uid && now-lastRead.time<2500)return;
         lastRead={uid:payload.nfc_uid,time:now};
-        dispatch(payload).catch(()=>{el("nfc-visit-message").textContent="受付できませんでした。もう一度タッチしてください。";});
-      } else el("nfc-visit-message").textContent="店舗のNFCタグを読み取ってください。";
+        dispatch(payload).catch(()=>{el("nfc-visit-message").textContent="受付できませんでした。もう一度タッチしてください。（NFC-21）";});
+      } else el("nfc-visit-message").textContent="店舗のNFCタグを読み取ってください。（NFC-20）";
     });
-    instance.addEventListener("readingerror",()=>{if(myGeneration===generation)el("nfc-visit-message").textContent="もう一度タグにタッチしてください。";});
+    instance.addEventListener("readingerror",()=>{if(myGeneration===generation)el("nfc-visit-message").textContent="もう一度タグにタッチしてください。（NFC-22）";});
     await instance.scan({signal:ctl.signal});
     if(myGeneration!==generation||!webReady()){ctl.abort();return;}
     scanning=true;el("nfc-visit-message").textContent="お店のマークにスマホをタッチ";
   }catch{
-    if(myGeneration===generation){el("nfc-visit-message").textContent="NFCをオンにして読み取りを開始してください。";ctl.abort();controller=null;reader=null;}
+    if(myGeneration===generation){el("nfc-visit-message").textContent="NFCをオンにして読み取りを開始してください。（NFC-23）";ctl.abort();controller=null;reader=null;}
   }finally{if(myGeneration===generation){starting=false;render();}}
 }
 async function autoScan(){
@@ -101,7 +101,7 @@ async function autoScan(){
     if(seq!==generation||!webReady()||starting||scanning)return;
     if(p.state==="granted")await scan();
     else el("nfc-visit-message").textContent=p.state==="denied"
-      ?"ブラウザのサイト設定でNFCを許可してください。"
+      ?"ブラウザのサイト設定でNFCを許可してください。（NFC-24）"
       :"初回だけNFCの読み取りを許可してください。次からはタッチだけで受付できます。";
   }catch{}
 }
