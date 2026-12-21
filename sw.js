@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'kanatake-v30';
+const CACHE_NAME = 'kanatake-v31';
 
 // ===== Utils =====
 function getBasePath() {
