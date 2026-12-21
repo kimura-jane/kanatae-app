@@ -94,6 +94,16 @@
   function hideBoard() {
     card.style.display = 'none';
     currentUrl = '';
+    image.hidden = true;
+    caption.textContent = '';
+  }
+
+  function showBoardError(message) {
+    if (afterJstClosingTime()) { hideBoard(); return; }
+    currentUrl = '';
+    image.hidden = true;
+    if (caption.textContent !== message) caption.textContent = message;
+    card.style.display = 'block';
   }
 
   // 当日の公開画像かを判定
@@ -186,6 +196,7 @@
 
       // 同じ画像なら再読み込みしない
       if (data.board_url === currentUrl) {
+        image.hidden = false;
         card.style.display = 'block';
         return;
       }
@@ -207,6 +218,7 @@
         }
 
         image.src = data.board_url;
+        image.hidden = false;
         currentUrl = data.board_url;
 
         updateCaption(
@@ -218,7 +230,7 @@
 
       next.onerror = function () {
         if (ticket === sequence) {
-          hideBoard();
+          showBoardError('販売画像を読み込めませんでした。（SALE-02）');
         }
       };
 
@@ -226,7 +238,7 @@
 
     } catch (e) {
       if (ticket === sequence) {
-        hideBoard();
+        showBoardError('販売状況を確認できませんでした。通信状態をご確認ください。（SALE-01）');
       }
     }
   }
