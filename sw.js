@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'kanatake-v35';
+const CACHE_NAME = 'kanatake-v36';
 
 // ===== Utils =====
 function getBasePath() {
@@ -56,10 +56,11 @@ self.addEventListener('install', (e) => {
     BASE,
     BASE + 'index.html',
     BASE + 'privacy.html',
-    BASE + 'style.css?v=20261222b',
+    BASE + 'style.css?v=20261222c',
     BASE + 'style.css',
     BASE + 'kanatake-theme.css?v=3',
     BASE + 'app.js',
+    BASE + 'app.js?v=20261222c',
     BASE + 'checkin-offline.js',
     BASE + 'visit-nfc.js',
     BASE + 'nfc/',

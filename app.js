@@ -27,7 +27,7 @@ function getDeviceId() {
   sessionStorage.setItem(DEVICE_ID_KEY, id);
   return id;
 }
-let DEVICE_ID = getDeviceId();
+let DEVICE_ID = "";
 
 // ===== 出店データ読み込み（spots-feed.json をマスターとして使用） =====
 // カレンダー用: window.spotsAllByYear（全件・年ごと）
@@ -98,8 +98,8 @@ function switchPage(page) {
     setTimeout(() => mapInstance.invalidateSize(), 100);
   }
   if (page === "reviews") loadReviews();
-  if (page === "qr") { loadCheckinHistory(); loadPoints(); window.KanatakeVisit?.enter(); }
-  if (page === "coupon") {
+  if (page === "qr" && window.KanatakePrivacy?.allowed()) { loadCheckinHistory(); loadPoints(); window.KanatakeVisit?.enter(); }
+  if (page === "coupon" && window.KanatakePrivacy?.allowed()) {
     loadMyCoupons();
     updateCouponOperationDisplay();
   }
@@ -211,12 +211,14 @@ window.addEventListener("hashchange", openVisitFromShortcut);
 
 // ===== 初期化 =====
 document.addEventListener("DOMContentLoaded", async () => {
-  DEVICE_ID = getDeviceId();
+  const consent = window.KanatakePrivacy?.allowed() === true;
+  DEVICE_ID = consent ? getDeviceId() : await window.KanatakePrivacy.existingId();
   // NFC readiness must not depend on a slow calendar feed.
-  const registration = registerDevice();
-  document.getElementById("device-id-display").textContent = DEVICE_ID;
+  const registration = consent ? registerDevice() : Promise.resolve();
+  document.getElementById("device-id-display").textContent = DEVICE_ID || "未登録";
+  document.getElementById("device-id-copy-btn").disabled = !DEVICE_ID;
   initStampGrid();
-  window.KanatakeVisit?.init(DEVICE_ID, async payload => {
+  if (consent) window.KanatakeVisit?.init(DEVICE_ID, async payload => {
     if (qrProcessing) return;
     if (currentPage !== "qr") switchPage("qr");
     await stopVisitQrScanner();
@@ -224,8 +226,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }).catch(() => console.warn("visit initialization failed"));
   openVisitFromShortcut();
   await Promise.all([loadSpotsFeed(), registration]);
-  await loadPoints();
-  await updateCouponOperationDisplay();
+  if (consent) { await loadPoints(); await updateCouponOperationDisplay(); }
   await loadNotices();
   initMenuModal();
   initCalendarRangeAndStartMonth();
@@ -233,13 +234,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   setTimeout(() => {
     if (!mapInitialized) { initMap(); mapInitialized = true; }
   }, 300);
-  await checkWelcomeCoupon();
-  await checkBirthdayCoupon();
-  await loadMyCoupons();
-  await loadBirthMonth();
+  if (consent) {
+    await checkWelcomeCoupon();
+    await checkBirthdayCoupon();
+    await loadMyCoupons();
+    await loadBirthMonth();
+  }
   await registerSW().catch(() => {});
-  await loadPushSettings();
-  syncPlaceUI();
+  if (consent) {
+    await loadPushSettings();
+    syncPlaceUI();
+  }
 });
 
 // ===== メニュー拡大モーダル =====
@@ -1200,6 +1205,7 @@ async function stopVisitQrScanner() {
 
 document.addEventListener("kanatake:stopqr", stopVisitQrScanner);
 document.getElementById("qr-start-btn").addEventListener("click", async () => {
+  if (!window.KanatakePrivacy?.allowed()) return;
   if (qrProcessing || qrStarting || currentPage !== "qr" || (window.KanatakeVisit && !window.KanatakeVisit.qrAllowed())) return;
   const startBtn = document.getElementById("qr-start-btn");
   const resultEl = document.getElementById("qr-result");
@@ -1359,6 +1365,7 @@ async function updatePendingCheckinDisplay() {
 }
 
 async function retryPendingCheckins() {
+  if (!window.KanatakePrivacy?.allowed()) return;
   if (!window.KanatakeOfflineCheckin || navigator.onLine === false) {
     await updatePendingCheckinDisplay();
     return;
@@ -1376,6 +1383,7 @@ async function retryPendingCheckins() {
 }
 
 async function processCheckin(qrText, nfcPayload = null) {
+  if (!window.KanatakePrivacy?.allowed()) return;
   const resultEl = document.getElementById("qr-result");
   const checkin = window.KanatakeOfflineCheckin;
   if (!checkin) {
@@ -1448,6 +1456,7 @@ document.addEventListener("visibilitychange", function () {
   if (!document.hidden) retryPendingCheckins();
 });
 document.addEventListener("DOMContentLoaded", function () {
+  if (!window.KanatakePrivacy?.allowed()) return;
   updatePendingCheckinDisplay();
   retryPendingCheckins();
 });
@@ -1637,6 +1646,7 @@ document.getElementById("cache-clear-btn").addEventListener("click", async () =>
 
 // ===== Web Push 通知登録 =====
 async function doPushRegister() {
+  if (!window.KanatakePrivacy?.allowed()) return;
   var statusEl = document.getElementById("pushStatus");
   statusEl.className = "result-text loading";
   statusEl.textContent = "⏳ 通知を登録中…";
