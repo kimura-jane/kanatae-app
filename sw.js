@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'kanatake-v33';
+const CACHE_NAME = 'kanatake-v34';
 
 // ===== Utils =====
 function getBasePath() {
@@ -56,6 +56,7 @@ self.addEventListener('install', (e) => {
     BASE,
     BASE + 'index.html',
     BASE + 'privacy.html',
+    BASE + 'style.css?v=20261222b',
     BASE + 'style.css',
     BASE + 'kanatake-theme.css?v=3',
     BASE + 'app.js',
@@ -66,6 +67,7 @@ self.addEventListener('install', (e) => {
     BASE + 'vendor/html5-qrcode.min.js',
     BASE + 'sales-board.js',
     BASE + 'sales-board.css',
+    BASE + 'sales-config.js?v=20261222b',
     BASE + 'sales-config.js',
     BASE + 'spots-feed.json',
     BASE + 'manifest.json',
