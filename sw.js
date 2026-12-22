@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'kanatake-v31';
+const CACHE_NAME = 'kanatake-v32';
 
 // ===== Utils =====
 function getBasePath() {
@@ -13,6 +13,7 @@ function isCoreAsset(pathname, BASE) {
   const core = new Set([
     BASE,
     BASE + 'index.html',
+    BASE + 'privacy.html',
     BASE + 'style.css',
     BASE + 'kanatake-theme.css',
     BASE + 'app.js',
@@ -54,6 +55,7 @@ self.addEventListener('install', (e) => {
   const urlsToCache = [
     BASE,
     BASE + 'index.html',
+    BASE + 'privacy.html',
     BASE + 'style.css',
     BASE + 'kanatake-theme.css?v=3',
     BASE + 'app.js',
